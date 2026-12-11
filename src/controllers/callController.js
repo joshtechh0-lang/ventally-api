@@ -1867,7 +1867,7 @@ async function getPendingRequests(req, res) {
               u.id as requester_id, us.anonymous_name, us.avatar_seed
        FROM voice_calls vc
        JOIN users u ON u.id = vc.venter_id
-       LEFT JOIN user_sessions us ON us.user_id = vc.venter_id
+       LEFT JOIN session_identities us ON us.session_id = vc.id AND us.session_type = 'call' AND us.user_id = vc.venter_id
        WHERE vc.listener_id = $1
          AND vc.status = 'requesting'
          AND vc.expires_at > NOW()
@@ -1879,7 +1879,7 @@ async function getPendingRequests(req, res) {
               u.id as requester_id, us.anonymous_name, us.avatar_seed
        FROM conversations c
        JOIN users u ON u.id = c.venter_id
-       LEFT JOIN user_sessions us ON us.user_id = c.venter_id
+       LEFT JOIN session_identities us ON us.session_id = c.id AND us.session_type = 'chat' AND us.user_id = c.venter_id
        WHERE c.listener_id = $1
          AND c.status = 'pending'
          AND c.created_at > NOW() - INTERVAL '60 seconds'
